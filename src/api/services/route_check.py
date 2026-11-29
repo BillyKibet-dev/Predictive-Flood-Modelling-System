@@ -19,7 +19,10 @@ import requests
 from src.api.config import settings
 from src.api.services import reporting_areas
 
-ORS = "https://api.openrouteservice.org"
+# OpenRouteService moved to api.heigit.org (the old api.openrouteservice.org has returned 410 since 24 Nov 2026).
+# Same API key; routing and geocoding now live under different paths.
+ORS_ROUTING = "https://api.heigit.org/openrouteservice"
+ORS_GEOCODE = "https://api.heigit.org/pelias/v1"
 NAIROBI_BOX = (36.65, -1.45, 37.11, -1.15)   # min lon, min lat, max lon, max lat
 PROFILES = {"driving-car", "foot-walking"}
 REPORT_RADIUS_M = 200
@@ -54,7 +57,7 @@ def inside_nairobi(lat, lon, margin=0.05):
 
 def search_places(text: str) -> list[dict]:
     try:
-        response = requests.get(f"{ORS}/geocode/search", timeout=12, headers={"Authorization": _key()}, params={
+        response = requests.get(f"{ORS_GEOCODE}/search", timeout=12, headers={"Authorization": _key()}, params={
             "text": text, "size": 6, "boundary.country": "KE",
             "boundary.rect.min_lon": NAIROBI_BOX[0], "boundary.rect.min_lat": NAIROBI_BOX[1],
             "boundary.rect.max_lon": NAIROBI_BOX[2], "boundary.rect.max_lat": NAIROBI_BOX[3]})
@@ -76,7 +79,7 @@ def name_point(lat: float, lon: float) -> str | None:
     if not inside_nairobi(lat, lon):
         raise RouteError("Choose a point inside Nairobi.", 422)
     try:
-        response = requests.get(f"{ORS}/geocode/reverse", timeout=12, headers={"Authorization": _key()}, params={
+        response = requests.get(f"{ORS_GEOCODE}/reverse", timeout=12, headers={"Authorization": _key()}, params={
             "point.lat": lat, "point.lon": lon, "size": 1, "boundary.circle.radius": 1})
     except requests.RequestException:
         raise RouteError("Place names are unavailable. Try again shortly.") from None
@@ -96,7 +99,7 @@ def fetch_route(start, end, profile, avoid=None) -> dict:
     if avoid:
         body["options"] = {"avoid_polygons": avoid}
     try:
-        response = requests.post(f"{ORS}/v2/directions/{profile}/geojson", json=body, timeout=20,
+        response = requests.post(f"{ORS_ROUTING}/v2/directions/{profile}/geojson", json=body, timeout=20,
                                  headers={"Authorization": _key(), "Accept": "application/geo+json"})
     except requests.RequestException:
         raise RouteError("The routing service is unavailable. Try again shortly.") from None
