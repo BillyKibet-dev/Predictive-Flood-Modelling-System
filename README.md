@@ -96,7 +96,8 @@ which are restored separately (see [Deployment and backup](#deployment-and-backu
   One photo per report within 2 hours, re-encoded with Pillow so
   no GPS/camera metadata survives, stored in `REPORT_PHOTO_DIR` and visible to staff only.
   Officers post time-limited advisories for a sub-county (`/advisories`), shown on the public map
-  without staff names.
+  without staff names. The optional pin is placed by tapping a small map, searching a place, pasting
+  coordinates or choosing a monitored place; the pin fills in the sub-county and a place name.
 - **Route checker (`/route`):** OpenRouteService routing and place search through the API
   (`OPENROUTESERVICE_API_KEY`, server-side only, rate-limited). Lists checked reports, advisories,
   river crossings and flood-prone places along the route and can re-route around reported
