@@ -6,7 +6,7 @@ import { formatNairobi, useLanguage } from '../context/LanguageContext'
 import { ADVISORY_COLOR } from '../services/advisories'
 
 // A diamond, unlike round risk pins and triangle reports.
-const icon = level => L.divIcon({ className: 'officer-advisory-icon',
+export const advisoryIcon = level => L.divIcon({ className: 'officer-advisory-icon',
   html: `<svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true"><path d="M11 1 21 11 11 21 1 11z" fill="${ADVISORY_COLOR[level]}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M11 6.5v6M11 15v1" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>`,
   iconSize: [22, 22], iconAnchor: [11, 11], popupAnchor: [0, -10] })
 
@@ -32,7 +32,7 @@ export default function AdvisoryLayer({ advisories }) {
   const pinned = advisories.filter(a => a.latitude != null)
   if (!pinned.length) return null
   return <Pane name="officer-advisories" style={{ zIndex: 470 }}>
-    {pinned.map(a => <Marker key={a.id} position={[a.latitude, a.longitude]} icon={icon(a.level)} keyboard title={a.place_label || a.area_name}
+    {pinned.map(a => <Marker key={a.id} position={[a.latitude, a.longitude]} icon={advisoryIcon(a.level)} keyboard title={a.place_label || a.area_name}
       eventHandlers={{ add: e => e.target.getElement()?.classList.add('officer-advisory') }}>
       <Popup maxHeight={240}><div className="p-3 text-ink"><Advisory a={a} /></div></Popup>
     </Marker>)}
